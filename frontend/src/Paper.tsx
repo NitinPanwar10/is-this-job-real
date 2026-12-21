@@ -124,7 +124,7 @@ export default function Paper({ text, sender, result, checking, only }: { text: 
     <div ref={sheet} className={`sheet ${result ? "jolt" : ""}`} data-only={only >= 0 ? only : undefined} style={{ "--jolt": `${stampAt}s` } as React.CSSProperties} aria-label="The message, as a printout">
       {only >= 0 && <style>{`.sheet [data-sign]:not([data-sign="${only}"]) { opacity: .22 }`}</style>}
       <div className="font-type text-[0.82rem] leading-snug text-[#5d584c]">
-        <p className="w-[66%] break-all">{piece(0, head.length)}</p>
+        <p className="w-[66%] wrap-anywhere">{piece(0, head.length)}</p>
         <p>Date: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
       </div>
       <hr className="my-4 border-[#cfc9ba]" />

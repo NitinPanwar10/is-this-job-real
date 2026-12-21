@@ -4,8 +4,8 @@ import Board from "./Board";
 import Paper from "./Paper";
 
 const EXAMPLE = {
-  text: "Dear Candidate, congratulations! We found your resume online and you have been hired as a Remote Data Entry Clerk at Amazon, $38 per hour. No interview required.\n\nWe will mail you a check for your home office equipment. Deposit it and send the remaining balance to our vendor through Zelle. Message your supervisor on Telegram @amazon_hr_anna within 2 hours to keep your place.",
-  sender: "anna@amazon-careers-hr.com",
+  text: "Hi Nitin,\n\nThanks for chatting with us on Tuesday. The team enjoyed meeting you, and we'd love to have you as a Data Analyst Intern at Amazon: $32 per hour, 20 hours a week, remote.\n\nYou'll need a work laptop before you start on January 11. We'll send you a check to cover it. Once you deposit it, please pay our laptop vendor, who will ship it to you ready to use.\n\nWelcome to the team!\n\nRachel Moore\nUniversity Recruiting",
+  sender: "rachel.moore@amazon-careers-hr.com",
 };
 const HEADLINES = { scam: "This looks like a scam", careful: "Be careful with this one", clear: "No warning signs found", unsure: "We can't tell" };
 const KINDS: Record<string, string> = {
