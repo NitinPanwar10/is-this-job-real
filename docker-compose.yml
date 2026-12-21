@@ -1,0 +1,5 @@
+# Only needed if you want to run the Kafka part on your computer: docker compose up
+services:
+  kafka:
+    image: apache/kafka:latest
+    ports: ["9092:9092"]

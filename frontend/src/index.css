@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource/courier-prime/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+@import "@fontsource/nanum-pen-script/latin-400.css";
+
+@theme {
+  --color-desk: #16221d;
+  --color-felt: #20302a;
+  --color-line: #50705f;
+  --color-soft: #c3d1c9;
+  --color-marker: #ffe36b;
+  --color-ink: #1d1a12;
+  --color-bite: #ff9d8a;
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-type: "Courier Prime", ui-monospace, monospace;
+  --font-hand: "Nanum Pen Script", cursive;
+}
+
+:root {
+  --pen: #b5241e;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 2.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --cork-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .15 0 0 0 0 .06 1.9 0 0 0 -.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --cork-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .78 0 0 0 0 .55 1.8 0 0 0 -.98'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+}
+
+/* A green leather desk, lit by a lamp on the right */
+body {
+  @apply bg-desk font-sans text-white antialiased;
+  background-image: radial-gradient(ellipse 60% 70% at 76% 38%, rgba(255, 210, 140, 0.16), transparent 70%), var(--grain), radial-gradient(ellipse 120% 90% at 60% 40%, transparent 50%, rgba(0, 0, 0, 0.45));
+  background-attachment: fixed;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-marker);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ the printout */
+
+.sheet {
+  position: relative;
+  width: min(640px, 100%);
+  min-height: 420px;
+  padding: clamp(1.3rem, 5.5%, 2.6rem) clamp(1rem, 6%, 2.8rem) 3.2rem;
+  color: #24211b;
+  background: #fbfaf4 var(--paper-grain);
+  transform: rotate(-1deg);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 16px -6px rgba(0, 0, 0, 0.5), 0 34px 60px -24px rgba(0, 0, 0, 0.7);
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* where it was folded in three, and the light falling across it */
+  background:
+    linear-gradient(180deg, transparent 32.6%, rgba(0, 0, 0, 0.055) 33.2%, rgba(255, 255, 255, 0.7) 33.5%, transparent 34.6%, transparent 65.8%, rgba(0, 0, 0, 0.05) 66.4%, rgba(255, 255, 255, 0.6) 66.7%, transparent 67.8%),
+    linear-gradient(105deg, rgba(60, 40, 0, 0.05), transparent 35%, transparent 75%, rgba(0, 0, 0, 0.06));
+}
+.sheet.jolt {
+  animation: jolt 0.28s ease var(--jolt) both;
+}
+@keyframes jolt {
+  40% { transform: rotate(-1deg) translateY(3px) scale(0.996); }
+  100% { transform: rotate(-1deg); }
+}
+.sheet .blank {
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #8f897a;
+}
+.sheet mark {
+  color: inherit;
+  background: none;
+  transition: opacity 0.25s;
+}
+/* A real highlighter: darker where the stroke starts and stops */
+.sheet mark.hi {
+  background-image:
+    linear-gradient(104deg, rgba(255, 224, 60, 0) 0.9%, rgba(255, 224, 60, 0.95) 2.4%, rgba(255, 224, 60, 0.6) 5.8%, rgba(255, 224, 60, 0.25) 93%, rgba(255, 224, 60, 0.8) 96%, rgba(255, 224, 60, 0) 98%),
+    linear-gradient(183deg, rgba(255, 224, 60, 0), rgba(255, 224, 60, 0.4) 7.9%, rgba(255, 224, 60, 0) 15%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  padding: 0.05em 0.25em;
+  margin: 0 -0.25em;
+  border-radius: 0.5em 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  mix-blend-mode: multiply;
+  animation: swipe 0.55s cubic-bezier(0.45, 0.05, 0.3, 1) var(--delay) forwards;
+}
+@keyframes swipe {
+  to { background-size: 100% 100%; }
+}
+.sheet .note {
+  position: absolute;
+  width: 27%;
+  font-family: var(--font-hand);
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  line-height: 0.92;
+  color: var(--pen);
+  transform: rotate(-2.5deg);
+  clip-path: inset(-10% 100% -10% 0);
+  animation: write 0.6s steps(12) var(--delay) forwards;
+  transition: opacity 0.25s;
+}
+.sheet .note:nth-of-type(even) {
+  transform: rotate(1.6deg);
+}
+.sheet .note.also {
+  position: static;
+  width: auto;
+  margin-top: 1.2rem;
+  transform: rotate(-1deg);
+}
+@keyframes write {
+  to { clip-path: inset(-10% -5% -10% -5%); }
+}
+.sheet .ink {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.88;
+  animation: draw 0.45s ease-out var(--delay) forwards;
+  transition: opacity 0.25s;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+.sheet .stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 4.5%;
+  padding: 0.22em 0.5em 0.16em;
+  border: 0.13em solid currentColor;
+  outline: 0.06em solid currentColor;
+  outline-offset: 0.12em;
+  border-radius: 0.1em;
+  font: 800 clamp(1.45rem, 3.4vw, 2.5rem) / 1 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: var(--worn);
+  mask-image: var(--worn);
+  opacity: 0;
+  animation: thud 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) var(--delay) forwards;
+}
+@keyframes thud {
+  0% { opacity: 0; transform: rotate(-10deg) scale(1.9); }
+  70% { opacity: 0.92; }
+  100% { opacity: 0.86; transform: rotate(-10deg) scale(1); }
+}
+/* The scanner light while we check */
+.sheet .scan {
+  position: absolute;
+  inset-inline: -1%;
+  height: 14%;
+  background: linear-gradient(180deg, rgba(120, 225, 190, 0), rgba(120, 225, 190, 0.25) 42%, rgba(235, 255, 248, 0.95) 50%, rgba(120, 225, 190, 0.25) 58%, rgba(120, 225, 190, 0));
+  box-shadow: 0 0 40px rgba(150, 255, 220, 0.35);
+  animation: scan 1.25s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  from { top: -7%; }
+  to { top: 93%; }
+}
+
+@media (max-width: 639px) {
+  .sheet { min-height: 230px; }
+}
+
+/* ------------------------------------------------------------ the corkboard */
+
+.cork {
+  background-color: #b07e4c;
+  background-image: var(--cork-dark), var(--cork-light), radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(50, 25, 5, 0.4));
+  box-shadow: inset 0 0 0 10px #6e4b2b, inset 0 0 0 12px #4a3019, inset 0 10px 26px rgba(0, 0, 0, 0.4), 0 24px 44px -14px rgba(0, 0, 0, 0.7);
+  border-radius: 6px;
+}
+.slip {
+  position: absolute;
+  width: 76px;
+  height: 54px;
+  padding: 13px 9px;
+  background: #fbfaf4 var(--paper-grain);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 5px 9px -3px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%) rotate(var(--r));
+}
+.slip i {
+  display: block;
+  height: 3px;
+  margin-bottom: 5px;
+  border-radius: 1px;
+  background: #a29c90;
+}
+.slip.fresh {
+  animation: pinned 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes pinned {
+  from { opacity: 0; transform: translate(-30%, -110%) rotate(var(--r)) scale(1.3); }
+}
+.sticky {
+  position: absolute;
+  width: 122px;
+  min-height: 104px;
+  padding: 20px 10px 10px;
+  background: linear-gradient(172deg, #fff27f, #f6da4a);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2), 0 12px 16px -8px rgba(0, 0, 0, 0.5);
+  color: #2b2410;
+  font-family: var(--font-hand);
+  line-height: 0.9;
+  transform: translate(-50%, -50%) rotate(var(--r));
+}
+.pin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a90, #c4211b 55%, #6f0d09);
+  box-shadow: 2px 3px 3px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+}
+.string {
+  fill: none;
+  stroke: #a51c16;
+  stroke-width: 1.5;
+  filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet *, .slip {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+  .sheet .scan {
+    display: none;
+  }
+}
