@@ -100,9 +100,10 @@ export default function Paper({ text, sender, result, checking, only }: { text: 
         const left = margin.offsetLeft + 16;
         Object.assign(note.style, { top: `${top}px`, left: `${left}px` });
         below = top + note.offsetHeight + 10;
-        const [x1, y1, x2, y2] = [left - 6, top + 12, mark.offsetLeft + (first?.width ?? 0) + 4, mark.offsetTop + line * 0.5];
+        const [x1, y1, x2, y2] = [left - 6, top + 12, mark.offsetLeft + (first?.width ?? 0) + 4, mark.offsetTop + line * (mark.classList.contains("hi") ? 0.94 : 0.5)]; // under the words, not through them
+        const bend = Math.max(x2, margin.offsetLeft - 8); // drop down in the margin, then run flat to the words
         const style = `style="--delay:${note.style.getPropertyValue("--delay")}" data-sign="${note.dataset.sign}" pathLength="1"`;
-        ink += `<path class="ink" ${style} d="M${x1} ${y1} C${x1 - 28} ${y1} ${x2 + 26} ${y2} ${x2} ${y2}"/>`;
+        ink += `<path class="ink" ${style} d="M${x1} ${y1} C${x1 - 12} ${y1} ${bend + 12} ${y2} ${bend} ${y2} L${x2} ${y2}"/>`;
         if (mark.classList.contains("hi")) return;
         const w = (first?.width ?? 40) / 2 + 9;
         ink += `<path class="ink" ${style} d="${loop(mark.offsetLeft + w - 9, mark.offsetTop + line / 2, w, line / 2 + 5)}"/>`;
@@ -123,7 +124,7 @@ export default function Paper({ text, sender, result, checking, only }: { text: 
     <div ref={sheet} className={`sheet ${result ? "jolt" : ""}`} data-only={only >= 0 ? only : undefined} style={{ "--jolt": `${stampAt}s` } as React.CSSProperties} aria-label="The message, as a printout">
       {only >= 0 && <style>{`.sheet [data-sign]:not([data-sign="${only}"]) { opacity: .22 }`}</style>}
       <div className="font-type text-[0.82rem] leading-snug text-[#5d584c]">
-        <p className="break-all">{piece(0, head.length)}</p>
+        <p className="w-[66%] break-all">{piece(0, head.length)}</p>
         <p>Date: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
       </div>
       <hr className="my-4 border-[#cfc9ba]" />
