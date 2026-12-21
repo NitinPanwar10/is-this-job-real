@@ -9,6 +9,8 @@ const NOTES: Record<string, string> = {
   chat_app: "why a chat app?", no_interview: "no interview??", easy_money: "too good to be true", private_mail: "free email, not a company one", wrong_site: "not their website",
   reported: "others reported this sender", unexpected: "you never applied", hurry: "rushing you", no_name: "doesn't know your name", hidden_link: "hidden link", reply_yes: "don't reply YES",
 };
+/** An interview held by chat gets its own note, because there was one, just not a real one. */
+const noteFor = (x: Sign) => (x.kind === "no_interview" && !/^(no|without)\b/i.test(x.proof) && /interview/i.test(x.proof) ? "only by chat?" : (NOTES[x.kind] ?? x.title));
 const STEP = 0.55;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -61,7 +63,7 @@ export default function Paper({ text, sender, result, checking, only }: { text: 
   });
   marks.sort((a, b) => a.start - b.start);
   const delay = (k: number) => `${0.35 + k * STEP}s`;
-  const rest = signs.filter((_, i) => !marks.some((m) => m.sign === i)).map((x) => NOTES[x.kind] ?? x.title.toLowerCase());
+  const rest = signs.filter((_, i) => !marks.some((m) => m.sign === i)).map(noteFor);
   const stampAt = result ? 0.4 + (result.verdict === "scam" || result.verdict === "careful" ? marks.length * STEP + (rest.length ? STEP : 0) + 0.3 : 0) : 0;
 
   const piece = (from: number, to: number) => {
@@ -135,7 +137,7 @@ export default function Paper({ text, sender, result, checking, only }: { text: 
         <div className="margin w-[34%]" />
       </div>
       {marks.map((m, k) => (
-        <p key={m.start} className="note" data-sign={m.sign} style={{ "--delay": `${0.35 + k * STEP + 0.3}s` } as React.CSSProperties}>{NOTES[signs[m.sign].kind] ?? signs[m.sign].title}</p>
+        <p key={m.start} className="note" data-sign={m.sign} style={{ "--delay": `${0.35 + k * STEP + 0.3}s` } as React.CSSProperties}>{noteFor(signs[m.sign])}</p>
       ))}
       {result && rest.length > 0 && (result.verdict === "scam" || result.verdict === "careful") && (
         <p className="note also" style={{ "--delay": delay(marks.length) } as React.CSSProperties}>Also: {rest.join(", ")}</p>

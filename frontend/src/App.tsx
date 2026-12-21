@@ -4,7 +4,7 @@ import Board from "./Board";
 import Paper from "./Paper";
 
 const EXAMPLE = {
-  text: "Hi Nitin,\n\nThanks for chatting with us on Tuesday. The team enjoyed meeting you, and we'd love to have you as a Data Analyst Intern at Amazon: $32 per hour, 20 hours a week, remote.\n\nYou'll need a work laptop before you start on January 11. We'll send you a check to cover it. Once you deposit it, please pay our laptop vendor, who will ship it to you ready to use.\n\nWelcome to the team!\n\nRachel Moore\nUniversity Recruiting",
+  text: "Hi Nitin,\n\nThanks for doing the chat interview on Tuesday. The team loved your answers, and we'd like to have you as a Data Analyst Intern at Amazon: $32 per hour, 20 hours a week, remote.\n\nYou'll need a work laptop before you start on January 11. We'll send you a check to cover it. Once you deposit it, please pay our laptop vendor, who will ship it to you ready to use.\n\nWelcome to the team!\n\nRachel Moore\nUniversity Recruiting",
   sender: "rachel.moore@amazon-careers-hr.com",
 };
 const HEADLINES = { scam: "This looks like a scam", careful: "Be careful with this one", clear: "No warning signs found", unsure: "We can't tell" };
