@@ -6,13 +6,15 @@ import asyncio
 import json
 import logging
 import ssl
+import time
 
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
-from aiokafka.errors import KafkaError
-from sqlalchemy import delete, select, update
+from aiokafka.admin import AIOKafkaAdminClient, NewTopic
+from aiokafka.errors import KafkaError, TopicAlreadyExistsError
+from sqlalchemy import delete, insert, select, update
 
 from . import db, linking
-from .settings import KAFKA_CA, KAFKA_PASSWORD, KAFKA_SERVERS, KAFKA_USERNAME
+from .settings import KAFKA_CA, KAFKA_PASSWORD, KAFKA_SERVERS, KAFKA_USERNAME, WORKER_NAME
 
 log = logging.getLogger("worker")
 TOPIC = "reports"
@@ -39,7 +41,20 @@ def _mark_sent(ids: list[int]) -> None:
         c.execute(delete(db.outbox).where(db.outbox.c.sent.is_(True), db.outbox.c.id < min(ids) - 1000))
 
 
+def _requeue(after: float = 20, until: float = 3600) -> int:
+    """A safety check that trusts only the database: a report that still isn't linked goes back in the queue."""
+    waiting = select(db.outbox.c.report_id).where(db.outbox.c.sent.is_(False))
+    now = time.time()
+    with db.transaction() as c:
+        ids = c.execute(select(db.reports.c.id).where(db.reports.c.campaign.is_(None), db.reports.c.created < now - after,
+                                                      db.reports.c.created > now - until, db.reports.c.id.not_in(waiting)).limit(500)).scalars().all()
+        if ids:
+            c.execute(insert(db.outbox), [{"report_id": i, "sent": False} for i in ids])
+    return len(ids)
+
+
 async def relay(every: float) -> None:
+    checked = time.monotonic()
     async with AIOKafkaProducer(**_connection(), acks="all") as producer:
         while True:
             rows = await asyncio.to_thread(_waiting, 200)
@@ -47,6 +62,11 @@ async def relay(every: float) -> None:
                 await asyncio.gather(*[await producer.send(TOPIC, json.dumps({"report": r.report_id}).encode(), key=r.report_id.encode()) for r in rows])
                 await asyncio.to_thread(_mark_sent, [r.id for r in rows])
                 continue
+            if time.monotonic() - checked > 30:
+                checked = time.monotonic()
+                if n := await asyncio.to_thread(_requeue):
+                    log.warning("%s reports weren't linked in time and were queued again", n)
+                    continue
             nudge.clear()
             try:
                 await asyncio.wait_for(nudge.wait(), every)
@@ -68,10 +88,24 @@ async def _handle(body: bytes, producer) -> None:
 
 
 async def consume() -> None:
-    async with AIOKafkaConsumer(TOPIC, **_connection(), group_id="linker", enable_auto_commit=False, auto_offset_reset="earliest") as consumer, AIOKafkaProducer(**_connection()) as producer:
+    async with AIOKafkaConsumer(TOPIC, **_connection(), group_id="linker", group_instance_id=WORKER_NAME, enable_auto_commit=False, auto_offset_reset="earliest") as consumer, AIOKafkaProducer(**_connection()) as producer:
         async for message in consumer:
             await _handle(message.value, producer)
             await consumer.commit()  # only after the work is saved
+
+
+async def make_topics() -> None:
+    """Some Kafka servers don't create topics by themselves. Four partitions let up to four workers share the work."""
+    admin = AIOKafkaAdminClient(**_connection())
+    try:
+        await admin.start()
+        for name, parts in ((TOPIC, 4), (FAILED, 1)):
+            try:
+                await admin.create_topics([NewTopic(name, num_partitions=parts, replication_factor=-1 if KAFKA_USERNAME else 1)])
+            except TopicAlreadyExistsError:
+                pass
+    finally:
+        await admin.close()
 
 
 async def run(every: float = 0.3) -> None:
@@ -83,6 +117,13 @@ async def run(every: float = 0.3) -> None:
                 log.warning("Kafka isn't reachable (%s). Trying again.", type(e).__name__)
                 await asyncio.sleep(2)
 
+    while True:
+        try:
+            await make_topics()
+            break
+        except (KafkaError, OSError) as e:
+            log.warning("Kafka isn't reachable (%s). Trying again.", type(e).__name__)
+            await asyncio.sleep(2)
     await asyncio.gather(forever(lambda: relay(every)), forever(consume))
 
 

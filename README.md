@@ -69,13 +69,12 @@ Without `KAFKA_SERVERS`, the website does the same steps itself. That's enough f
 
 ### Run it with Kafka
 
-You need Docker Desktop. From the project folder:
-
 ```bash
-docker compose up -d
-cd backend && source .venv/bin/activate
-python crash.py           # kills workers while 2,000 reports arrive, then checks every group
+brew install kafka        # or have Docker Desktop running
+./kafka-test.sh
 ```
+
+It starts a temporary Kafka, kills workers while they link 2,000 reports, and checks every group. A report that still isn't linked after 20 seconds goes back in the queue by itself.
 
 To run the website with Kafka, set `KAFKA_SERVERS=localhost:9092` in `.env`, and start `python -m app.worker` in another window.
 

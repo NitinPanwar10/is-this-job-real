@@ -24,6 +24,7 @@ from app import db, linking  # noqa: E402
 COUNT = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 SCAMMERS = COUNT // 20
 WORKERS = 2
+KILLS = 20  # then the workers are left alone, and must catch up on everything
 db.create()
 with db.transaction() as c:
     if c.execute(select(func.count()).select_from(db.reports)).scalar():
@@ -31,23 +32,25 @@ with db.transaction() as c:
     people = [c.execute(insert(db.users).values(name=f"p{i}", password="x")).inserted_primary_key[0] for i in range(50)]
 
 
-def start():
-    return subprocess.Popen([sys.executable, "-m", "app.worker"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def start(i):
+    return subprocess.Popen([sys.executable, "-m", "app.worker"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env={**os.environ, "WORKER_NAME": f"crash-test-{RUN}-{i}"})
 
 
-workers = [start() for _ in range(WORKERS)]
+RUN = random.randrange(10**6)
+workers = [start(i) for i in range(WORKERS)]
 done = threading.Event()
 kills = 0
 
 
 def chaos():
     global kills
-    while not done.wait(random.uniform(1.5, 4)):
+    while kills < KILLS and not done.wait(random.uniform(1.5, 4)):
         i = random.randrange(WORKERS)
         workers[i].send_signal(signal.SIGKILL)
         workers[i].wait()
         kills += 1
-        workers[i] = start()
+        workers[i] = start(i)
 
 
 count = lambda *where: select(func.count()).select_from(db.reports).where(*where)
@@ -64,10 +67,14 @@ try:
         report, _ = linking.save_report(f"Job number {i}, contact {shown}", "", "other", people[i % 50])
         truth[report] = (who, both, shown)
     saved = time.time() - began
-    stop = time.time() + 180
+    print(f"{COUNT:,} reports saved. Workers are still being killed while they link them...", flush=True)
+    stop, told = time.time() + 300, time.time()
     while time.time() < stop:
         with db.transaction() as c:
             left = c.execute(count(db.reports.c.campaign.is_(None))).scalar()
+        if time.time() > told + 5:
+            told = time.time()
+            print(f"  {COUNT - left:,} linked, {kills} kills so far", flush=True)
         if not left:
             break
         time.sleep(0.3)
@@ -80,6 +87,7 @@ finally:
 
 with db.transaction() as c:
     rows = c.execute(select(db.reports.c.id, db.reports.c.campaign)).all()
+    again = c.execute(select(func.max(db.outbox.c.id))).scalar() - COUNT
 groups = {}
 for r in rows:
     groups.setdefault(r.campaign, set()).add(truth[r.id][0])
@@ -87,7 +95,7 @@ mixed = sum(len(g) > 1 for g in groups.values())
 # A scammer should be one group as soon as any message showed both the number and the address
 joined = {who for who, both, _ in truth.values() if both}
 expected = sum(1 if who in joined else len({s for w, _, s in truth.values() if w == who}) for who in {w for w, _, _ in truth.values()})
-print(f"{COUNT:,} reports, workers killed {kills} times")
+print(f"{COUNT:,} reports, workers killed {kills} times, {again} reports queued again by the safety check")
 print(f"Not linked: {sum(r.campaign is None for r in rows)}. Groups: {len(groups)}, expected {expected}. Groups mixing two scammers: {mixed}")
 print(f"Reports saved at {COUNT / saved:,.0f} per second, all linked after {total:.1f} s")
 sys.exit(0 if len(rows) == COUNT and len(groups) == expected and not mixed and None not in groups else 1)

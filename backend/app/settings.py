@@ -24,3 +24,5 @@ KAFKA_PASSWORD = os.getenv("KAFKA_PASSWORD", "")
 KAFKA_CA = os.getenv("KAFKA_CA", "")  # the text of the certificate file
 WORKER_INSIDE = os.getenv("WORKER_INSIDE", "") == "1"  # run the Kafka worker inside the website's process
 LOOKUPS = os.getenv("LOOKUPS", "1") == "1"
+# With a fixed name, a restarted worker takes its old place at once. Without one, Kafka first waits 10 seconds for the dead worker.
+WORKER_NAME = os.environ.get("WORKER_NAME") or None
